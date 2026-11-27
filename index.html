@@ -174,14 +174,14 @@
   <div class="sec">
     <h2>Avance: plan vs real <small id="c-chart"></small></h2>
     <div class="kp">
-      <div><span>Plan a hoy</span><b id="k-plan">0%</b></div>
-      <div><span>Real a hoy</span><b id="k-real">0%</b></div>
-      <div><span>Desviación</span><b id="k-dev">0</b></div>
+      <div><span>Avance global del plan</span><b id="k-plan">0%</b></div>
+      <div><span>Avance de pendientes</span><b id="k-real">0%</b></div>
+      <div><span>Dependen del firewall</span><b id="k-dev">0</b></div>
       <div><span>Vencidos sin marcar</span><b id="k-late">0</b></div>
     </div>
     <svg id="chart" viewBox="0 0 1000 300" role="img" aria-label="Gráfica de avance acumulado planeado contra real"></svg>
   </div>
-  <div class="autosave" id="autosave">Guardado automático activo.</div>
+  <div class="autosave" id="autosave">Avance global tomado del Plan de Trabajo: 79%. La gráfica y el avance de pendientes cuentan solo las actividades abiertas de esta página.</div>
 
   <div class="sec">
     <h2>Contexto de seguimiento <small>actualizado desde el plan</small></h2>
@@ -326,7 +326,7 @@ function setSel(sel,v){sel.value=v;sel.className='st '+(CLS[v]||'pend');}
 function applyStatus(){
   document.querySelectorAll('tr[data-id]').forEach(function(tr){
     var id=tr.getAttribute('data-id'),sel=tr.querySelector('select.st'); if(!sel) return;
-    var v=state.status[id]; if(!v) v=whenOf(tr)?'Hecho':(sel.getAttribute('data-default')==='Hecho'?'Por hacer':sel.getAttribute('data-default'));
+    var v=state.status[id]; if(!v&&tr.getAttribute('data-st')) v=tr.getAttribute('data-st'); if(!v) v=whenOf(tr)?'Hecho':(sel.getAttribute('data-default')==='Hecho'?'Por hacer':sel.getAttribute('data-default'));
     if(whenOf(tr)) v='Hecho'; setSel(sel,v);
   });
 }
@@ -349,15 +349,28 @@ document.addEventListener('change',function(ev){
 function fit(t){t.style.height='auto';t.style.height=Math.max(30,t.scrollHeight)+'px';}
 document.querySelectorAll('td.cm').forEach(function(cell){
   var id=cell.closest('tr').getAttribute('data-id'),ta=cell.querySelector('textarea'),ok=cell.querySelector('.saved');
-  ta.value=state.notes[id]||''; ta.classList.toggle('has',!!ta.value); fit(ta);
+  ta.value=(id in state.notes)?state.notes[id]:(cell.closest('tr').getAttribute('data-note')||''); ta.classList.toggle('has',!!ta.value); fit(ta);
   ta.addEventListener('input',function(){fit(ta);ok.textContent='';});
   ta.addEventListener('blur',function(){
     var v=ta.value.trim();
     if((state.notes[id]||'')===v) return;
-    if(v) state.notes[id]=v; else delete state.notes[id];
+    state.notes[id]=v;
     ta.classList.toggle('has',!!v); persist('Comentario de '+id+' guardado'); ok.textContent='✔ guardado';
   });
 });
+// ---------- Avance global tomado del Excel (celda C2) ----------
+var GLOBAL=79;
+var _paint=paint; paint=function(first){ _paint(first);
+  var acc=0,n=0; rows().forEach(function(tr){n++; acc+= tr.querySelector('input').checked?1:(parseFloat(tr.getAttribute('data-progress'))||0)/100;});
+  var pend=n?Math.round(100*acc/n):0;
+  document.getElementById('done').style.width=GLOBAL+'%';
+  document.getElementById('car').style.left='calc((100% - 46px) * '+(GLOBAL/100)+')';
+  document.getElementById('carpct').textContent=GLOBAL+'% del plan';
+  document.getElementById('planmark').style.display='none';
+  document.getElementById('k-plan').textContent=GLOBAL+'%';
+  document.getElementById('k-real').textContent=pend+'%';
+  var kd=document.getElementById('k-dev'); kd.textContent='4 sí · 5 parcial'; kd.style.color='#B86E00';
+};
 applyStatus();
 paint(true);
 </script>
