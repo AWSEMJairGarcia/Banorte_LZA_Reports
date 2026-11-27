@@ -103,8 +103,9 @@
 <div id="gate"><div class="box">
   <img src="banorte-logo-white.png" alt="Banorte" style="height:34px;">
   <div style="color:#fff;font-weight:700;margin-top:12px;">Seguimiento de pendientes · Banorte Landing Zone</div>
-  <p style="color:#cfcfcf;font-size:12px;line-height:1.5;">La vista pública contiene sólo las actividades autorizadas para compartir. Esta confirmación no controla el acceso. El avance y los comentarios se guardan sólo en este navegador y no se comparten.</p>
-  <button onclick="acknowledge()">Entendido</button>
+  <input id="gp" type="password" placeholder="Contraseña" aria-label="Contraseña" onkeydown="if(event.key==='Enter')gate()">
+  <button onclick="gate()">Entrar</button>
+  <p id="ge">Contraseña incorrecta</p>
 </div></div>
 <div class="wrap">
   <div class="hero">
@@ -220,9 +221,13 @@
 </div>
 
 <script>
-// ---------- Confirmación informativa ----------
-function acknowledge(){sessionStorage.setItem('banorte-lza-ack','1');document.getElementById('gate').style.display='none';}
-if(sessionStorage.getItem('banorte-lza-ack')==='1') document.getElementById('gate').style.display='none';
+// ---------- Acceso: se recuerda en cookie y localStorage por 1 año ----------
+var PH='f25fd927a915c8d3f6ab95b17d55befa978b504863ff09c48664f84bfb565aff', CK='banorte_lza_auth';
+function hasAuth(){return document.cookie.split('; ').indexOf(CK+'='+PH)>=0 || localStorage.getItem(CK)===PH;}
+function remember(){var s=location.protocol==='https:'?'; Secure':''; document.cookie=CK+'='+PH+'; max-age=31536000; path=/; SameSite=Lax'+s; try{localStorage.setItem(CK,PH);}catch(e){}}
+async function sha(v){var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join('');}
+async function gate(){var v=document.getElementById('gp').value; if(await sha(v)===PH){remember();document.getElementById('gate').style.display='none';} else document.getElementById('ge').style.display='block';}
+if(hasAuth()){remember();document.getElementById('gate').style.display='none';}
 // ---------- Nieve ----------
 (function(){var s=document.getElementById('snow');for(var i=0;i<46;i++){var f=document.createElement('i');var z=2+Math.random()*4;
   f.style.left=(Math.random()*100)+'%';f.style.width=f.style.height=z+'px';f.style.animationDuration=(7+Math.random()*9)+'s';
