@@ -181,7 +181,7 @@
     </div>
     <svg id="chart" viewBox="0 0 1000 300" role="img" aria-label="Gráfica de avance acumulado planeado contra real"></svg>
   </div>
-  <div class="autosave" id="autosave">Avance global tomado del Plan de Trabajo: 83%. La gráfica y el avance de pendientes cuentan solo las actividades abiertas de esta página.</div>
+  <div class="autosave" id="autosave">Avance global tomado del Plan de Trabajo: 84%. La gráfica y el avance de pendientes cuentan solo las actividades abiertas de esta página.</div>
 
   <div class="sec">
     <h2>Contexto de seguimiento <small>actualizado desde el plan</small></h2>
@@ -359,7 +359,7 @@ document.querySelectorAll('td.cm').forEach(function(cell){
   });
 });
 // ---------- Avance global tomado del Excel (celda C2) ----------
-var GLOBAL=83;
+var GLOBAL=84;
 var _paint=paint; paint=function(first){ _paint(first);
   var acc=0,n=0; rows().forEach(function(tr){n++; acc+= tr.querySelector('input').checked?1:(parseFloat(tr.getAttribute('data-progress'))||0)/100;});
   var pend=n?Math.round(100*acc/n):0;
